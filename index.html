@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌻 Gabriel Vocab Battle</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#0d1a0d;display:flex;align-items:flex-start;justify-content:center;min-height:100vh;padding:12px 8px;}
+#gw{width:100%;max-width:720px;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.7);}
+.screen{display:none;flex-direction:column;align-items:center;}
+.screen.active{display:flex;}
+
+/* ===== LANDING ===== */
+#s-land{background:linear-gradient(160deg,#0a1f0a,#0f2e0f);padding:24px 16px;min-height:480px;justify-content:center;gap:16px;}
+.land-title{font-family:'Fredoka One',cursive;font-size:32px;color:#7dff7d;text-align:center;text-shadow:0 3px 16px rgba(0,220,0,0.4);line-height:1.2;}
+.land-sub{color:#88cc88;font-size:13px;text-align:center;font-weight:700;}
+.player-row{display:flex;gap:12px;width:100%;max-width:480px;}
+.player-card{flex:1;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.15);border-radius:14px;padding:16px 12px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.player-card:hover{border-color:#7dff7d;background:rgba(125,255,125,0.08);transform:translateY(-2px);}
+.player-card .pc-emoji{font-size:40px;display:block;margin-bottom:6px;}
+.player-card .pc-name{font-family:'Fredoka One',cursive;font-size:18px;color:#ccffcc;}
+.player-card .pc-sub{font-size:11px;color:#77aa77;margin-top:2px;}
+
+/* ===== HOME ===== */
+#s-home{background:linear-gradient(160deg,#0d2b0d,#1a4a1a);padding:12px 12px 14px;min-height:520px;}
+.logo{font-family:'Fredoka One',cursive;font-size:22px;color:#7dff7d;text-align:center;text-shadow:0 2px 10px rgba(0,200,0,0.4);margin-bottom:2px;line-height:1.3;}
+.logo-sub{color:#aaffaa;font-size:11px;font-weight:700;margin-bottom:8px;text-align:center;}
+.back-btn{align-self:flex-start;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.2);border-radius:8px;color:#aaffaa;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer;margin-bottom:8px;}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+
+.subj-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:100%;max-width:560px;margin-bottom:8px;}
+.sc{background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.15);border-radius:9px;padding:6px 7px 5px;cursor:pointer;transition:all 0.18s;position:relative;}
+.sc:hover{border-color:#7dff7d;background:rgba(125,255,125,0.08);}
+.sc.sel{border-color:#27ae60;background:rgba(39,174,96,0.2);}
+.sc .sn{font-family:'Fredoka One',cursive;font-size:12px;color:#ccffcc;margin-bottom:1px;line-height:1.2;}
+.sc .si{font-size:10px;color:#77aa77;}
+.sc .ck{position:absolute;top:4px;right:5px;font-size:13px;display:none;}
+.sc.sel .ck{display:block;}
+
+/* Daily count selector */
+.daily-section{width:100%;max-width:560px;margin-bottom:8px;}
+.daily-label{color:#88cc88;font-size:12px;font-weight:700;margin-bottom:5px;}
+.count-row{display:flex;gap:5px;}
+.cnt-btn{flex:1;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.18);border-radius:8px;color:#ccffcc;font-family:'Fredoka One',cursive;font-size:14px;padding:7px 4px;cursor:pointer;transition:all 0.15s;text-align:center;}
+.cnt-btn:hover{border-color:#f39c12;background:rgba(243,156,18,0.1);}
+.cnt-btn.sel{border-color:#f39c12;background:rgba(243,156,18,0.22);color:#FFD700;}
+.cnt-btn .clabel{font-size:9px;color:#aaa;display:block;margin-top:1px;}
+
+.mode-row{display:flex;gap:5px;width:100%;max-width:560px;margin-bottom:8px;}
+.mb{flex:1;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.18);border-radius:9px;color:#ccffcc;font-family:'Fredoka One',cursive;font-size:12px;padding:7px 3px;cursor:pointer;transition:all 0.18s;text-align:center;}
+.mb:hover{border-color:#e67e22;background:rgba(230,126,34,0.1);}
+.mb.sel{border-color:#e67e22;background:rgba(230,126,34,0.22);color:#FFD700;}
+.mi{font-size:18px;display:block;margin-bottom:1px;}
+
+.gbtn{background:#27ae60;border:none;border-radius:11px;color:white;font-family:'Fredoka One',cursive;font-size:19px;padding:9px 32px;cursor:pointer;box-shadow:0 4px 0 #1a7a40;transition:transform 0.1s,box-shadow 0.1s;margin-top:2px;}
+.gbtn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1a7a40;}
+.gbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #1a7a40;}
+.gbtn:disabled{background:#555;box-shadow:0 4px 0 #333;cursor:not-allowed;}
+.sel-info{color:#88cc88;font-size:11px;margin-top:4px;}
+
+/* ===== GAME ===== */
+#s-game{padding:0;position:relative;height:530px;background:linear-gradient(180deg,#87CEEB 0%,#87CEEB 46%,#4a9a4a 46%,#2d6e2d 100%);}
+.gsun{position:absolute;top:12px;right:30px;width:48px;height:48px;background:#FFD700;border-radius:50%;box-shadow:0 0 16px #FFD700;animation:sunP 3s ease-in-out infinite;}
+@keyframes sunP{0%,100%{box-shadow:0 0 16px #FFD700}50%{box-shadow:0 0 32px #FFA500}}
+.gcloud{position:absolute;background:rgba(255,255,255,0.85);border-radius:50px;}
+.ground{position:absolute;bottom:58px;left:0;right:0;height:210px;background:linear-gradient(180deg,#4aaa4a 0%,#3a8a3a 20%,#2d6e2d 100%);}
+.ll{position:absolute;left:0;right:0;height:1px;background:rgba(0,0,0,0.1);}
+.pcol{position:absolute;left:4px;bottom:58px;width:82px;height:192px;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:4px;z-index:15;}
+.ps{width:78px;height:62px;display:flex;align-items:center;justify-content:center;animation:sw 2.2s ease-in-out infinite;transform-origin:bottom center;z-index:15;}
+.ps svg{width:68px;height:58px;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.5));}
+@keyframes sw{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+#hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(0,0,0,0.35);z-index:20;}
+.hp{background:rgba(0,0,0,0.45);border:1.5px solid rgba(255,255,255,0.2);border-radius:7px;padding:2px 7px;font-family:'Fredoka One',cursive;font-size:11px;color:white;display:flex;align-items:center;gap:3px;}
+.hv{font-size:14px;color:#FFD700;}
+#wpbar{flex:1;height:6px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;}
+#wpf{height:100%;background:linear-gradient(90deg,#27ae60,#7dff7d);border-radius:3px;transition:width 0.4s;}
+#hts{display:flex;gap:2px;}
+.ht{font-size:16px;transition:all 0.3s;}
+.ht.lost{filter:grayscale(1)opacity(0.3);transform:scale(0.75);}
+
+#mbadge{position:absolute;top:35px;right:8px;background:rgba(230,126,34,0.85);border-radius:6px;padding:2px 6px;font-family:'Fredoka One',cursive;font-size:10px;color:white;z-index:15;}
+
+#pbox{position:absolute;top:35px;left:95px;right:105px;background:rgba(0,0,0,0.78);border:2px solid #4aaa4a;border-radius:10px;padding:4px 10px;z-index:18;text-align:center;}
+#plabel{font-size:9px;color:#88cc88;font-weight:700;margin-bottom:1px;}
+#ptext{font-family:'Fredoka One',cursive;font-size:16px;color:#7dff7d;letter-spacing:0.5px;word-break:break-word;}
+
+#gcanvas{position:absolute;inset:0;pointer-events:none;z-index:5;}
+#combo-el{position:absolute;top:85px;left:50%;transform:translateX(-50%);font-family:'Fredoka One',cursive;font-size:22px;color:#FF6B35;text-shadow:0 2px 8px rgba(0,0,0,0.7);z-index:18;opacity:0;transition:opacity 0.3s;white-space:nowrap;pointer-events:none;}
+
+#ibar{position:absolute;bottom:0;left:0;right:0;background:rgba(10,30,10,0.97);border-top:3px solid #3a7a3a;display:flex;align-items:center;gap:7px;padding:7px 10px 9px;z-index:25;}
+/* Dark strip between ground and ibar */
+
+#spkbtn{background:#e67e22;border:none;border-radius:8px;color:white;font-size:18px;width:38px;height:38px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform 0.1s;}
+#spkbtn:hover{transform:scale(1.08);background:#d35400;}
+#ainp{flex:1;background:rgba(255,255,255,0.1);border:2px solid #4aaa4a;border-radius:8px;color:white;font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;padding:5px 10px;outline:none;letter-spacing:0.5px;min-width:0;}
+#ainp:focus{border-color:#7dff7d;box-shadow:0 0 0 3px rgba(125,255,125,0.15);}
+#ainp.ok{border-color:#00ff88;background:rgba(0,255,136,0.12);}
+#ainp.bad{border-color:#ff4444;background:rgba(255,68,68,0.12);animation:shk 0.3s;}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#subbtn{background:#27ae60;border:none;border-radius:8px;color:white;font-family:'Fredoka One',cursive;font-size:14px;padding:7px 12px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 0 #1a7a40;}
+
+/* zombie & pea */
+.zb{position:absolute;z-index:8;filter:drop-shadow(1px 1px 4px rgba(0,0,0,0.5));}
+.zemoji{font-size:34px;display:block;line-height:1;}
+.zbub{position:absolute;background:white;border:2px solid #e74c3c;border-radius:7px;padding:1px 5px;font-size:9px;font-weight:900;color:#c0392b;white-space:nowrap;top:-20px;left:50%;transform:translateX(-50%);font-family:'Nunito',sans-serif;pointer-events:none;}
+.zhint{position:absolute;background:rgba(255,255,100,0.92);border-radius:6px;padding:2px 6px;font-size:10px;font-weight:900;color:#333;white-space:nowrap;top:-38px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:130px;text-align:center;overflow:hidden;text-overflow:ellipsis;}
+.pea{position:absolute;width:13px;height:13px;background:#5dde5d;border-radius:50%;border:2px solid #3aaa3a;box-shadow:0 0 6px rgba(93,222,93,0.6);z-index:10;pointer-events:none;}
+.spop{position:absolute;font-family:'Fredoka One',cursive;font-size:17px;color:#FFD700;text-shadow:0 2px 4px rgba(0,0,0,0.5);pointer-events:none;z-index:30;animation:spp 0.9s ease forwards;}
+@keyframes spp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+
+/* ===== END ===== */
+#s-end{background:radial-gradient(ellipse at center,#1a1a3a,#0a0a1a);justify-content:center;gap:7px;padding:20px;min-height:530px;}
+.etitle{font-family:'Fredoka One',cursive;font-size:30px;text-align:center;}
+.etitle.win{color:#7dff7d;text-shadow:0 3px 16px rgba(0,255,0,0.4);}
+.etitle.lose{color:#ff6b6b;text-shadow:0 3px 16px rgba(255,0,0,0.4);}
+.estat{font-family:'Fredoka One',cursive;font-size:15px;color:white;text-align:center;}
+.estat span{color:#FFD700;}
+.erow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+.ebtn{background:#27ae60;border:none;border-radius:10px;color:white;font-family:'Fredoka One',cursive;font-size:15px;padding:9px 18px;cursor:pointer;box-shadow:0 4px 0 #1a7a40;transition:transform 0.1s;}
+.ebtn:hover{transform:translateY(-2px);}
+.ebtn.r{background:#e74c3c;box-shadow:0 4px 0 #a93226;}
+.ebtn.y{background:#f39c12;box-shadow:0 4px 0 #c87f0a;}
+#review-panel{width:100%;max-width:520px;margin-top:6px;}
+.rev-title{color:#aaffaa;font-size:12px;font-weight:800;margin-bottom:4px;text-align:center;}
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:130px;overflow-y:auto;}
+.rev-item{background:rgba(255,255,255,0.07);border-radius:6px;padding:4px 8px;font-size:11px;}
+.rev-item .rw{color:#7dff7d;font-weight:800;}
+.rev-item .rt{color:#aaaaff;font-size:10px;}
+.rev-item.wrong{background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.3);}
+</style>
+</head>
+<body>
+<div id="gw">
+
+<!-- LANDING -->
+<div id="s-land" class="screen active">
+  <div class="land-title">🌻 Zombie Buster<br>Vocab Challenge! 🧟</div>
+  <div class="land-sub">Saint Gabriel's College · Term 1/2026<br>Select Player</div>
+  <div class="player-row">
+    <div class="player-card" onclick="selectPlayer(0)">
+      <span class="pc-emoji">👦</span>
+      <div class="pc-name">Grade 5</div>
+      <div class="pc-sub">Term 1 · 5 Subjects · 50 Words</div>
+    </div>
+    <div class="player-card" onclick="selectPlayer(1)">
+      <span class="pc-emoji">👦</span>
+      <div class="pc-name">Grade 3</div>
+      <div class="pc-sub">Term 1 · 6 Subjects · 60 Words</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="screen">
+  <button class="back-btn" onclick="goLand()">← เปลี่ยนผู้เล่น</button>
+  <div class="logo" id="home-logo">🌻 Vocab Battle</div>
+  <div class="logo-sub" id="home-sub">เลือกวิชาที่จะท่องวันนี้</div>
+  <div class="subj-grid" id="sGrid"></div>
+
+  <div class="daily-section">
+    <div class="daily-label">📅 จะท่องวันนี้กี่คำ?</div>
+    <div class="count-row" id="countRow">
+      <div class="cnt-btn" onclick="selCount(3)">3<span class="clabel">คำ/วัน</span></div>
+      <div class="cnt-btn" onclick="selCount(5)">5<span class="clabel">คำ/วัน</span></div>
+      <div class="cnt-btn sel" onclick="selCount(10)">10<span class="clabel">ทั้งหมวด</span></div>
+      <div class="cnt-btn" onclick="selCount(0)">∞<span class="clabel">ทั้งหมด</span></div>
+    </div>
+  </div>
+
+  <div style="color:#88cc88;font-size:11px;font-weight:700;margin-bottom:5px;align-self:flex-start;max-width:560px;">โหมดเกม:</div>
+  <div class="mode-row">
+    <div class="mb sel" id="mb0" onclick="selMode('dictation')"><span class="mi">🔊</span>Dictation<br><span style="font-size:9px;color:#aaa;">ฟังเสียง→พิมพ์</span></div>
+    <div class="mb" id="mb1" onclick="selMode('meaning')"><span class="mi">🇹🇭</span>Meaning<br><span style="font-size:9px;color:#aaa;">เห็นไทย→พิมพ์</span></div>
+    <div class="mb" id="mb2" onclick="selMode('both')"><span class="mi">🎲</span>Mixed<br><span style="font-size:9px;color:#aaa;">สลับสองโหมด</span></div>
+  </div>
+
+  <button class="gbtn" id="sbtn" onclick="startGame()">▶️ เริ่มเกม!</button>
+  <div class="sel-info" id="sInfo">เลือกอย่างน้อย 1 วิชา</div>
+</div>
+
+<!-- GAME -->
+<div id="s-game" class="screen">
+  <div class="gsun"></div>
+  <div class="gcloud" style="top:14px;left:48px;width:70px;height:18px;"><div style="position:absolute;width:34px;height:28px;background:rgba(255,255,255,0.85);border-radius:50%;top:-14px;left:9px;"></div><div style="position:absolute;width:25px;height:21px;background:rgba(255,255,255,0.85);border-radius:50%;top:-10px;left:30px;"></div></div>
+  <div class="gcloud" style="top:28px;left:205px;width:50px;height:14px;opacity:0.75;"><div style="position:absolute;width:23px;height:20px;background:rgba(255,255,255,0.85);border-radius:50%;top:-10px;left:7px;"></div><div style="position:absolute;width:17px;height:15px;background:rgba(255,255,255,0.85);border-radius:50%;top:-7px;left:23px;"></div></div>
+  <div class="ground"><div class="ll" style="top:2px;"></div><div class="ll" style="top:68px;"></div><div class="ll" style="top:134px;"></div></div>
+  <div class="pcol"><div class="ps" id="ps0"><svg viewBox="0 0 68 58" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stem -->
+  <rect x="28" y="38" width="12" height="18" rx="5" fill="#4a9e1a"/>
+  <rect x="30" y="40" width="4" height="16" rx="2" fill="#5dc21e"/>
+  <!-- Leaves -->
+  <ellipse cx="20" cy="46" rx="13" ry="7" fill="#3a8c10" transform="rotate(-20 20 46)"/>
+  <ellipse cx="48" cy="48" rx="11" ry="6" fill="#3a8c10" transform="rotate(15 48 48)"/>
+  <ellipse cx="21" cy="47" rx="10" ry="5" fill="#5dc21e" transform="rotate(-20 21 47)"/>
+  <ellipse cx="47" cy="49" rx="8" ry="4" fill="#5dc21e" transform="rotate(15 47 49)"/>
+  <!-- Head (big green ball) -->
+  <circle cx="34" cy="26" r="20" fill="#5dc21e"/>
+  <circle cx="34" cy="26" r="20" fill="url(#headGrad)"/>
+  <defs>
+    <radialGradient id="headGrad" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7dff4f"/>
+      <stop offset="100%" stop-color="#3a9010"/>
+    </radialGradient>
+  </defs>
+  <!-- Eyes -->
+  <ellipse cx="26" cy="22" rx="5" ry="6" fill="white"/>
+  <ellipse cx="42" cy="22" rx="5" ry="6" fill="white"/>
+  <circle cx="27" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="43" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="28" cy="22" r="1" fill="white"/>
+  <circle cx="44" cy="22" r="1" fill="white"/>
+  <!-- Mouth / barrel -->
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="#2d7a08"/>
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="none" stroke="#1a5205" stroke-width="1"/>
+  <rect x="10" y="31" width="8" height="5" rx="2.5" fill="#1a5205"/>
+  <!-- Barrel hole -->
+  <circle cx="13" cy="33" r="2.5" fill="#0a2a02"/>
+</svg></div><div class="ps" id="ps1"><svg viewBox="0 0 68 58" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stem -->
+  <rect x="28" y="38" width="12" height="18" rx="5" fill="#4a9e1a"/>
+  <rect x="30" y="40" width="4" height="16" rx="2" fill="#5dc21e"/>
+  <!-- Leaves -->
+  <ellipse cx="20" cy="46" rx="13" ry="7" fill="#3a8c10" transform="rotate(-20 20 46)"/>
+  <ellipse cx="48" cy="48" rx="11" ry="6" fill="#3a8c10" transform="rotate(15 48 48)"/>
+  <ellipse cx="21" cy="47" rx="10" ry="5" fill="#5dc21e" transform="rotate(-20 21 47)"/>
+  <ellipse cx="47" cy="49" rx="8" ry="4" fill="#5dc21e" transform="rotate(15 47 49)"/>
+  <!-- Head (big green ball) -->
+  <circle cx="34" cy="26" r="20" fill="#5dc21e"/>
+  <circle cx="34" cy="26" r="20" fill="url(#headGrad)"/>
+  <defs>
+    <radialGradient id="headGrad" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7dff4f"/>
+      <stop offset="100%" stop-color="#3a9010"/>
+    </radialGradient>
+  </defs>
+  <!-- Eyes -->
+  <ellipse cx="26" cy="22" rx="5" ry="6" fill="white"/>
+  <ellipse cx="42" cy="22" rx="5" ry="6" fill="white"/>
+  <circle cx="27" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="43" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="28" cy="22" r="1" fill="white"/>
+  <circle cx="44" cy="22" r="1" fill="white"/>
+  <!-- Mouth / barrel -->
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="#2d7a08"/>
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="none" stroke="#1a5205" stroke-width="1"/>
+  <rect x="10" y="31" width="8" height="5" rx="2.5" fill="#1a5205"/>
+  <!-- Barrel hole -->
+  <circle cx="13" cy="33" r="2.5" fill="#0a2a02"/>
+</svg></div><div class="ps" id="ps2"><svg viewBox="0 0 68 58" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stem -->
+  <rect x="28" y="38" width="12" height="18" rx="5" fill="#4a9e1a"/>
+  <rect x="30" y="40" width="4" height="16" rx="2" fill="#5dc21e"/>
+  <!-- Leaves -->
+  <ellipse cx="20" cy="46" rx="13" ry="7" fill="#3a8c10" transform="rotate(-20 20 46)"/>
+  <ellipse cx="48" cy="48" rx="11" ry="6" fill="#3a8c10" transform="rotate(15 48 48)"/>
+  <ellipse cx="21" cy="47" rx="10" ry="5" fill="#5dc21e" transform="rotate(-20 21 47)"/>
+  <ellipse cx="47" cy="49" rx="8" ry="4" fill="#5dc21e" transform="rotate(15 47 49)"/>
+  <!-- Head (big green ball) -->
+  <circle cx="34" cy="26" r="20" fill="#5dc21e"/>
+  <circle cx="34" cy="26" r="20" fill="url(#headGrad)"/>
+  <defs>
+    <radialGradient id="headGrad" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7dff4f"/>
+      <stop offset="100%" stop-color="#3a9010"/>
+    </radialGradient>
+  </defs>
+  <!-- Eyes -->
+  <ellipse cx="26" cy="22" rx="5" ry="6" fill="white"/>
+  <ellipse cx="42" cy="22" rx="5" ry="6" fill="white"/>
+  <circle cx="27" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="43" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="28" cy="22" r="1" fill="white"/>
+  <circle cx="44" cy="22" r="1" fill="white"/>
+  <!-- Mouth / barrel -->
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="#2d7a08"/>
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="none" stroke="#1a5205" stroke-width="1"/>
+  <rect x="10" y="31" width="8" height="5" rx="2.5" fill="#1a5205"/>
+  <!-- Barrel hole -->
+  <circle cx="13" cy="33" r="2.5" fill="#0a2a02"/>
+</svg></div></div>
+  <div id="hud">
+    <div class="hp">⭐<span class="hv" id="hsc">0</span></div>
+    <div class="hp">📝<span class="hv" id="hwc">0/0</span></div>
+    <div id="wpbar"><div id="wpf" style="width:0%"></div></div>
+    <div id="hts"><div class="ht" id="hh0">❤️</div><div class="ht" id="hh1">❤️</div><div class="ht" id="hh2">❤️</div></div>
+  </div>
+  <div id="mbadge">🔊</div>
+  <div id="pbox"><div id="plabel">กด 🔊 เพื่อฟัง</div><div id="ptext">—</div></div>
+  <div id="gcanvas"></div>
+  <div id="combo-el"></div>
+  
+  <div id="ibar">
+    <button id="spkbtn" onclick="speakCur()">🔊</button>
+    <input id="ainp" type="text" placeholder="พิมพ์คำอังกฤษ..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <button id="subbtn" onclick="submitAns()">✓</button>
+  </div>
+</div>
+
+<!-- END -->
+<div id="s-end" class="screen">
+  <div class="etitle" id="etitle"></div>
+  <div style="font-size:34px;margin:6px 0;" id="eemoji"></div>
+  <div class="estat">คะแนน: <span id="esc"></span></div>
+  <div class="estat">ถูก: <span id="ecc"></span> คำ</div>
+  <div class="estat" id="estat-next"></div>
+  <div id="review-panel">
+    <div class="rev-title">📋 คำที่ต้องทบทวน</div>
+    <div class="rev-grid" id="revGrid"></div>
+  </div>
+  <div class="erow">
+    <button class="ebtn" onclick="restartGame()">🔄 เล่นอีกครั้ง</button>
+    <button class="ebtn y" onclick="goHome()">📚 เลือกวิชา</button>
+    <button class="ebtn r" onclick="goLand()">🏠 หน้าหลัก</button>
+  </div>
+</div>
+
+</div><!-- #gw -->
+
+<script>
+// ===== DATA =====
+const ALL_SUBJECTS = {
+  p5: [
+    { name:'⚡ SG Innovation', short:'Innovation', words:[
+      {e:'electric source',t:'แหล่งกำเนิดพลังงานไฟฟ้า',em:'🔌'},
+      {e:'series circuit',t:'วงจรไฟฟ้าอนุกรม',em:'⚡'},
+      {e:'buzzer',t:'ออดไฟฟ้า',em:'🔔'},
+      {e:'voltage',t:'แรงดันไฟฟ้า',em:'🔋'},
+      {e:'drivetrain',t:'ระบบขับเคลื่อน',em:'⚙️'},
+      {e:'consider',t:'พิจารณา',em:'🤔'},
+      {e:'sequence',t:'ลำดับ',em:'📋'},
+      {e:'theory',t:'ทฤษฎี',em:'💡'},
+      {e:'pattern',t:'รูปแบบ',em:'🔷'},
+      {e:'predict',t:'ทำนาย',em:'🔮'}
+    ]},
+    { name:'💬 Interactive English IEP', short:'Eng', words:[
+      {e:'material',t:'วัสดุ',em:'🧱'},
+      {e:'waterproof',t:'กันน้ำ',em:'💧'},
+      {e:'install',t:'ติดตั้ง',em:'🔧'},
+      {e:'software',t:'โปรแกรมคอมพิวเตอร์',em:'💻'},
+      {e:'race',t:'แข่งขันความเร็ว',em:'🏃'},
+      {e:'athletics',t:'กีฬาประเภทกรีฑา',em:'🏅'},
+      {e:'injured',t:'ซึ่งได้รับบาดเจ็บ',em:'🤕'},
+      {e:'infected',t:'ซึ่งติดเชื้อ',em:'🦠'},
+      {e:'balanced diet',t:'การกินอาหารแบบสมดุล',em:'🥗'},
+      {e:'superfood',t:'อาหารที่มีสารอาหารเข้มข้นสูง',em:'🥦'}
+    ]},
+    { name:'➗ Mathematics IEP', short:'Math', words:[
+      {e:'digit',t:'เลขโดด',em:'🔢'},
+      {e:'divide',t:'หาร/แบ่ง',em:'➗'},
+      {e:'total amount',t:'จำนวนรวม',em:'🔢'},
+      {e:'increase',t:'เพิ่มขึ้น',em:'📈'},
+      {e:'discount',t:'ส่วนลด',em:'🏷️'},
+      {e:'fraction',t:'เศษส่วน',em:'½'},
+      {e:'operation',t:'การดำเนินการ',em:'🧮'},
+      {e:'multiplication',t:'การคูณ',em:'✖️'},
+      {e:'expanded form',t:'รูปแบบกระจาย',em:'📐'},
+      {e:'simplest form',t:'รูปอย่างต่ำ',em:'⬇️'}
+    ]},
+    { name:'🔬 Science IEP', short:'Sci', words:[
+      {e:'microscope',t:'กล้องจุลทรรศน์',em:'🔬'},
+      {e:'microorganism',t:'จุลินทรีย์',em:'🦠'},
+      {e:'fungus',t:'เห็ดรา เชื้อรา',em:'🍄'},
+      {e:'reproduction',t:'การสืบพันธุ์',em:'🧬'},
+      {e:'classification',t:'การแบ่งประเภท',em:'📊'},
+      {e:'invertebrate',t:'สัตว์ไม่มีกระดูกสันหลัง',em:'🦑'},
+      {e:'amphibian',t:'สัตว์สะเทินน้ำสะเทินบก',em:'🐸'},
+      {e:'reptile',t:'สัตว์เลื้อยคลาน',em:'🦎'},
+      {e:'cell division',t:'การแบ่งเซลล์',em:'🔬'},
+      {e:'antennae',t:'หนวดของสัตว์จำพวกแมลง',em:'🐛'}
+    ]},
+    { name:'🌍 Social Studies IEP', short:'Social', words:[
+      {e:'celestial body',t:'วัตถุที่อยู่ในฟากฟ้า',em:'🌟'},
+      {e:'constellation',t:'กลุ่มดาว',em:'✨'},
+      {e:'elliptical',t:'ซึ่งเป็นรูปทรงไข่',em:'🥚'},
+      {e:'revolution',t:'การหมุนครบหนึ่งรอบ',em:'🔄'},
+      {e:'cartography',t:'วิชาการทำแผนที่',em:'🗺️'},
+      {e:'tectonic plates',t:'แผ่นเปลือกโลก',em:'🌋'},
+      {e:'contour line',t:'เส้นชั้นความสูง',em:'📏'},
+      {e:'altitude',t:'ระดับความสูง',em:'🏔️'},
+      {e:'fertile',t:'อุดมสมบูรณ์',em:'🌱'},
+      {e:'conservation',t:'การอนุรักษ์',em:'♻️'}
+    ]}
+  ],
+  p3: [
+    { name:'💬 Interactive English IEP', short:'Eng', words:[
+      {e:'acrobat',t:'นักกายกรรม',em:'🤸'},
+      {e:'complicated',t:'ซับซ้อน',em:'🌀'},
+      {e:'stretch',t:'ยืดออก',em:'🧘'},
+      {e:'carnivorous',t:'ซึ่งกินเนื้อ',em:'🦁'},
+      {e:'rainforest',t:'ป่าฝน',em:'🌧️'},
+      {e:'labyrinth',t:'เขาวงกต',em:'🌀'},
+      {e:'literature',t:'วรรณกรรม',em:'📚'},
+      {e:'circus',t:'คณะละครสัตว์',em:'🎪'},
+      {e:'clown',t:'ตัวตลก',em:'🤡'},
+      {e:'flexible',t:'ยืดหยุ่น',em:'🤸'}
+    ]},
+    { name:'➗ Mathematics IEP', short:'Math', words:[
+      {e:'ten thousands place',t:'หลักหมื่น',em:'🔢'},
+      {e:'place value',t:'ค่าประจำหลัก',em:'📊'},
+      {e:'quotient',t:'ผลหาร',em:'➗'},
+      {e:'remainder',t:'เศษ',em:'🔢'},
+      {e:'centimeter',t:'เซนติเมตร',em:'📏'},
+      {e:'weighing scale',t:'ตราชั่ง',em:'⚖️'},
+      {e:'measurement',t:'การวัด',em:'📐'},
+      {e:'multiplicand',t:'ตัวตั้งคูณ',em:'✖️'},
+      {e:'kilogram',t:'กิโลกรัม',em:'⚖️'},
+      {e:'banknote',t:'ธนบัตร',em:'💵'}
+    ]},
+    { name:'🔬 Science IEP', short:'Sci', words:[
+      {e:'breathe',t:'หายใจ',em:'💨'},
+      {e:'move',t:'เคลื่อนที่',em:'🏃'},
+      {e:'reproduce',t:'สืบพันธุ์',em:'🧬'},
+      {e:'feather',t:'ขนนก',em:'🪶'},
+      {e:'scale',t:'เกล็ด',em:'🐟'},
+      {e:'carnivore',t:'ผู้ที่กินเนื้อ',em:'🦁'},
+      {e:'omnivore',t:'ผู้ที่กินทั้งพืชและสัตว์',em:'🐻'},
+      {e:'herbivore',t:'ผู้ที่กินพืชเท่านั้น',em:'🐰'},
+      {e:'fur',t:'ขนหนานุ่ม',em:'🦊'},
+      {e:'protect',t:'ป้องกัน',em:'🛡️'}
+    ]},
+    { name:'🌍 Social Studies IEP', short:'Social', words:[
+      {e:'instrument',t:'เครื่องมือ',em:'🔭'},
+      {e:'continent',t:'ทวีป',em:'🌍'},
+      {e:'landform',t:'ลักษณะผิวดิน',em:'🏔️'},
+      {e:'plateau',t:'ที่ราบสูง',em:'🏜️'},
+      {e:'peninsula',t:'คาบสมุทร',em:'🗺️'},
+      {e:'coast',t:'ชายฝั่ง',em:'🏖️'},
+      {e:'disaster',t:'ภัยพิบัติ',em:'⚠️'},
+      {e:'tropical storm',t:'พายุโซนร้อน',em:'🌀'},
+      {e:'sewage',t:'น้ำเสีย',em:'💧'},
+      {e:'emission',t:'การปล่อยมลพิษ',em:'🏭'}
+    ]},
+    { name:'🖥️ SGI Computing Science', short:'Comp', words:[
+      {e:'audio',t:'เสียง',em:'🔊'},
+      {e:'collect',t:'รวบรวม',em:'📦'},
+      {e:'coding',t:'เขียนชุดคำสั่ง',em:'💻'},
+      {e:'situation',t:'สถานการณ์',em:'📋'},
+      {e:'symbol',t:'สัญลักษณ์',em:'⚡'},
+      {e:'communicate',t:'สื่อสาร',em:'📡'},
+      {e:'information',t:'ข้อมูล',em:'📊'},
+      {e:'flowchart',t:'ผังงาน',em:'📈'},
+      {e:'private',t:'ส่วนตัว',em:'🔒'},
+      {e:'browser',t:'โปรแกรมท่องอินเทอร์เน็ต',em:'🌐'}
+    ]},
+    { name:'🔧 SGI Technology', short:'Tech', words:[
+      {e:'ladder',t:'บันได',em:'🪜'},
+      {e:'drill',t:'สว่าน',em:'🔩'},
+      {e:'crowbar',t:'ชะแลง',em:'🔧'},
+      {e:'hammer',t:'ค้อน',em:'🔨'},
+      {e:'nail',t:'ตะปู',em:'📌'},
+      {e:'cable',t:'สายไฟ',em:'🔌'},
+      {e:'gear',t:'เฟือง',em:'⚙️'},
+      {e:'wheel',t:'ล้อ',em:'🎡'},
+      {e:'direction',t:'ทิศทาง',em:'🧭'},
+      {e:'button',t:'ปุ่มกด',em:'🔘'}
+    ]}
+  ]
+};
+
+// ===== STATE =====
+let SUBJECTS = ALL_SUBJECTS.p5;
+let selSubj = [0];
+let gMode = 'dictation';
+let dailyCount = 10;
+let wQueue = [], curZombies = [], wrongWords = [];
+let score = 0, hearts = 3, combo = 0, correct = 0, spawnIdx = 0;
+let running = false, animId = null, spawnTmr = null;
+const PEASHOOTER_SVG = `<svg viewBox="0 0 68 58" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stem -->
+  <rect x="28" y="38" width="12" height="18" rx="5" fill="#4a9e1a"/>
+  <rect x="30" y="40" width="4" height="16" rx="2" fill="#5dc21e"/>
+  <!-- Leaves -->
+  <ellipse cx="20" cy="46" rx="13" ry="7" fill="#3a8c10" transform="rotate(-20 20 46)"/>
+  <ellipse cx="48" cy="48" rx="11" ry="6" fill="#3a8c10" transform="rotate(15 48 48)"/>
+  <ellipse cx="21" cy="47" rx="10" ry="5" fill="#5dc21e" transform="rotate(-20 21 47)"/>
+  <ellipse cx="47" cy="49" rx="8" ry="4" fill="#5dc21e" transform="rotate(15 47 49)"/>
+  <!-- Head (big green ball) -->
+  <circle cx="34" cy="26" r="20" fill="#5dc21e"/>
+  <circle cx="34" cy="26" r="20" fill="url(#headGrad)"/>
+  <defs>
+    <radialGradient id="headGrad" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7dff4f"/>
+      <stop offset="100%" stop-color="#3a9010"/>
+    </radialGradient>
+  </defs>
+  <!-- Eyes -->
+  <ellipse cx="26" cy="22" rx="5" ry="6" fill="white"/>
+  <ellipse cx="42" cy="22" rx="5" ry="6" fill="white"/>
+  <circle cx="27" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="43" cy="23" r="3" fill="#1a1a1a"/>
+  <circle cx="28" cy="22" r="1" fill="white"/>
+  <circle cx="44" cy="22" r="1" fill="white"/>
+  <!-- Mouth / barrel -->
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="#2d7a08"/>
+  <rect x="14" y="29" width="22" height="9" rx="4" fill="none" stroke="#1a5205" stroke-width="1"/>
+  <rect x="10" y="31" width="8" height="5" rx="2.5" fill="#1a5205"/>
+  <!-- Barrel hole -->
+  <circle cx="13" cy="33" r="2.5" fill="#0a2a02"/>
+</svg>`;
+const PLANTS = [PEASHOOTER_SVG, PEASHOOTER_SVG, PEASHOOTER_SVG];
+const ZOMBIES = ['🧟','🧟‍♂️','🧟‍♀️'];
+// Lane bottom positions (px from bottom of game screen, above ibar)
+const LANE_BOTTOMS = [205, 135, 65];
+const PLANT_LEFT = 86; // px from left where plant sits
+
+function shuffle(a) {
+  const r = [...a];
+  for (let i = r.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [r[i],r[j]] = [r[j],r[i]];
+  }
+  return r;
+}
+
+// ===== SCREENS =====
+function showScreen(id) {
+  ['s-land','s-home','s-game','s-end'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) { el.style.display = (s===id)?'flex':'none'; }
+  });
+}
+
+// ===== PLAYER SELECT =====
+function selectPlayer(p) {
+  SUBJECTS = p === 0 ? ALL_SUBJECTS.p5 : ALL_SUBJECTS.p3;
+  selSubj = [0];
+  const logos = ['🌻 Zombie Buster · Grade 5 🧟','🌻 Zombie Buster · Grade 3 🧟'];
+  const subs = ["Saint Gabriel's · Grade 5 · Term 1/2026","Saint Gabriel's · Grade 3 · Term 1/2026"];
+  document.getElementById('home-logo').textContent = logos[p];
+  document.getElementById('home-sub').textContent = subs[p];
+  buildHome();
+  showScreen('s-home');
+}
+
+// ===== HOME =====
+function buildHome() {
+  const g = document.getElementById('sGrid');
+  g.innerHTML = '';
+  SUBJECTS.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sc' + (selSubj.includes(i) ? ' sel' : '');
+    d.innerHTML = `<div class="sn">${s.name}</div><div class="si">${s.words.length} คำ</div><div class="ck">✅</div>`;
+    d.onclick = () => {
+      const ix = selSubj.indexOf(i);
+      if (ix >= 0) {
+        if (selSubj.length > 1) { selSubj.splice(ix,1); d.classList.remove('sel'); }
+      } else {
+        selSubj.push(i); d.classList.add('sel');
+      }
+      updateInfo();
+    };
+    g.appendChild(d);
+  });
+  updateInfo();
+}
+
+function selCount(n) {
+  dailyCount = n;
+  document.querySelectorAll('.cnt-btn').forEach((b, i) => {
+    b.classList.toggle('sel', [3,5,10,0][i] === n);
+  });
+  updateInfo();
+}
+
+function selMode(m) {
+  gMode = m;
+  ['dictation','meaning','both'].forEach((x,i) => {
+    document.getElementById('mb'+i).classList.toggle('sel', m===x);
+  });
+}
+
+function updateInfo() {
+  let actual = 0;
+  selSubj.forEach(i => {
+    const wlen = SUBJECTS[i].words.length;
+    actual += dailyCount === 0 ? wlen : Math.min(dailyCount, wlen);
+  });
+  document.getElementById('sInfo').textContent = `เลือก ${selSubj.length} วิชา · เล่น ${actual} คำ`;
+  document.getElementById('sbtn').disabled = actual === 0;
+}
+
+// ===== START GAME =====
+function stopGame() {
+  running = false;
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+  if (spawnTmr) { clearInterval(spawnTmr); spawnTmr = null; }
+}
+
+function startGame() {
+  stopGame(); // always clear previous timers first
+
+  // Build word pool from SELECTED subjects only
+  const pool = [];
+  selSubj.forEach(i => {
+    const subj = SUBJECTS[i];
+    const shuffled = shuffle([...subj.words]);
+    const take = dailyCount === 0 ? shuffled.length : Math.min(dailyCount, shuffled.length);
+    shuffled.slice(0, take).forEach(w => {
+      pool.push({ e: w.e, t: w.t, em: w.em, subj: subj.short });
+    });
+  });
+
+  wQueue = shuffle(pool); // shuffle across subjects too
+  score = 0; hearts = 3; combo = 0; correct = 0; spawnIdx = 0;
+  curZombies = []; wrongWords = []; running = true;
+
+  showScreen('s-game');
+  document.getElementById('gcanvas').innerHTML = '';
+  document.getElementById('ainp').value = '';
+  document.getElementById('ainp').className = '';
+  document.getElementById('hsc').textContent = '0';
+  document.getElementById('hwc').textContent = `0/${wQueue.length}`;
+  document.getElementById('wpf').style.width = '0%';
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('hh'+i).classList.remove('lost');
+    resetPlant(i);
+  }
+  document.getElementById('mbadge').textContent =
+    {dictation:'🔊 Dictation', meaning:'🇹🇭 Meaning', both:'🎲 Mixed'}[gMode];
+
+  spawnZ();
+  spawnTmr = setInterval(() => {
+    if (spawnIdx < wQueue.length) spawnZ();
+    else { clearInterval(spawnTmr); spawnTmr = null; }
+  }, 12000);
+  animId = requestAnimationFrame(loop);
+  setTimeout(() => document.getElementById('ainp').focus(), 200);
+}
+
+function resetPlant(lane) {
+  const ps = document.getElementById('ps'+lane);
+  if (ps) {
+    ps.innerHTML = PLANTS[lane];
+    ps.style.animation = '';
+    delete ps.dataset.eating;
+    delete ps.dataset.eaten;
+  }
+}
+
+// ===== SPAWN ZOMBIE =====
+function getZMode() {
+  return gMode === 'both' ? (Math.random() < 0.5 ? 'dictation' : 'meaning') : gMode;
+}
+
+function spawnZ() {
+  if (!running || spawnIdx >= wQueue.length) return;
+  const w = wQueue[spawnIdx++];
+  const lane = (spawnIdx-1) % 3;
+  const zm = getZMode();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'zb';
+
+  const em = document.createElement('span');
+  em.className = 'zemoji';
+  em.textContent = ZOMBIES[lane];
+  wrap.appendChild(em);
+
+  // Subject tag
+  const stag = document.createElement('div');
+  stag.style.cssText = 'position:absolute;background:rgba(39,174,96,0.9);color:white;font-size:8px;font-weight:900;border-radius:4px;padding:1px 4px;top:-50px;left:50%;transform:translateX(-50%);white-space:nowrap;';
+  stag.textContent = w.subj;
+  wrap.appendChild(stag);
+
+  if (zm === 'meaning') {
+    const hint = document.createElement('div');
+    hint.className = 'zhint';
+    hint.textContent = w.em + ' ' + w.t;
+    wrap.appendChild(hint);
+  } else {
+    const bub = document.createElement('div');
+    bub.className = 'zbub';
+    bub.textContent = w.em + ' ' + w.t;
+    wrap.appendChild(bub);
+  }
+
+  wrap.style.bottom = LANE_BOTTOMS[lane] + 'px';
+  wrap.style.right = '-65px';
+  document.getElementById('gcanvas').appendChild(wrap);
+
+  const zo = {
+    wrap, word: w.e, thai: w.t, em: w.em, subj: w.subj,
+    lane, rightPx: -65, speed: 0.36 + Math.random()*0.18,
+    active: true, zm,
+    eatingWall: false, eatFrames: 0, passedWall: false
+  };
+  curZombies.push(zo);
+  updatePrompt();
+  if (zm === 'dictation') setTimeout(() => speakW(w.e), 350);
+
+  if (spawnIdx >= wQueue.length) {
+    clearInterval(spawnTmr); spawnTmr = null;
+    startEndChecker();
+  }
+}
+
+function startEndChecker() {
+  const chk = setInterval(() => {
+    if (!running) { clearInterval(chk); return; }
+    if (curZombies.every(z => !z.active)) {
+      clearInterval(chk);
+      setTimeout(() => endGame(hearts > 0 && wrongWords.length === 0), 500);
+    }
+  }, 800);
+}
+
+// ===== GAME LOOP =====
+function loop() {
+  if (!running) return;
+  const gameW = document.getElementById('s-game').offsetWidth || 700;
+  // Wall = right side of plant column = PLANT_LEFT + 80px plant width
+  const wallAt = gameW - (PLANT_LEFT + 80); // in rightPx coords
+  const houseAt = gameW - 10;
+
+  for (const z of curZombies) {
+    if (!z.active) continue;
+
+    // --- Eating wall ---
+    if (z.eatingWall) {
+      z.eatFrames++;
+      z.wrap.style.right = (z.rightPx + Math.sin(z.eatFrames * 0.4) * 2) + 'px';
+      if (z.eatFrames >= 90) {
+        // Done eating — plant is dead
+        const ps = document.getElementById('ps'+z.lane);
+        if (ps && !ps.dataset.eaten) {
+          ps.dataset.eaten = '1';
+          ps.innerHTML = '<span style="font-size:32px;line-height:1;">🪦</span>';
+          ps.style.animation = 'none';
+          setTimeout(() => resetPlant(z.lane), 3000);
+        }
+        z.eatingWall = false;
+        z.passedWall = true;
+        z.wrap.style.right = z.rightPx + 'px';
+      }
+      continue;
+    }
+
+    // --- Normal movement ---
+    z.rightPx += z.speed;
+    z.wrap.style.right = z.rightPx + 'px';
+
+    // Hit wall (plant) ?
+    if (!z.passedWall && z.rightPx >= wallAt) {
+      z.eatingWall = true;
+      z.eatFrames = 0;
+      z.rightPx = wallAt;
+      // Show plant being attacked
+      const ps = document.getElementById('ps'+z.lane);
+      if (ps && !ps.dataset.eating && !ps.dataset.eaten) {
+        ps.dataset.eating = '1';
+        ps.style.animation = 'shake 0.15s infinite';
+      }
+      continue;
+    }
+
+    // Reached house ?
+    if (z.passedWall && z.rightPx >= houseAt) {
+      hitHouse(z);
+    }
+  }
+  animId = requestAnimationFrame(loop);
+}
+
+// ===== ANSWER =====
+function submitAns() {
+  const inp = document.getElementById('ainp');
+  const typed = inp.value.trim().toLowerCase();
+  if (!typed) return;
+
+  let hit = null;
+  for (const z of curZombies) {
+    if (z.active && z.word.toLowerCase() === typed) { hit = z; break; }
+  }
+  if (hit) {
+    inp.className = 'ok';
+    setTimeout(() => { inp.value = ''; inp.className = ''; }, 180);
+    killZ(hit);
+  } else {
+    inp.className = 'bad'; combo = 0;
+    setTimeout(() => inp.className = '', 400);
+  }
+}
+
+
+
+// ===== KILL ZOMBIE =====
+function killZ(z) {
+  z.active = false;
+  combo++;
+  const pts = 10 * Math.min(combo, 5);
+  score += pts; correct++;
+  firePeaAndKill(z);
+  showPop(`+${pts}${combo >= 3 ? ' 🔥' : ''}`);
+  if (combo >= 3) showCombo(combo);
+  updateHUD(); updatePrompt();
+  if (correct >= wQueue.length) setTimeout(() => endGame(true), 800);
+}
+
+function firePeaAndKill(z) {
+  const c = document.getElementById('gcanvas');
+  const gameW = document.getElementById('s-game').offsetWidth || 700;
+
+  const p = document.createElement('div');
+  p.className = 'pea';
+  p.style.bottom = (LANE_BOTTOMS[z.lane] + 14) + 'px';
+  p.style.left = (PLANT_LEFT + 78) + 'px'; // start from right edge of plant
+  p.style.right = 'auto';
+  c.appendChild(p);
+
+  const targetLeft = gameW - z.rightPx - 30;
+  let cur = PLANT_LEFT + 78;
+  const SPEED = 10;
+
+  function step() {
+    cur += SPEED;
+    p.style.left = cur + 'px';
+    if (cur < targetLeft) {
+      requestAnimationFrame(step);
+    } else {
+      if (p.parentNode) p.parentNode.removeChild(p);
+      // Death animation
+      if (z.wrap && z.wrap.parentNode) {
+        const em = z.wrap.querySelector('.zemoji');
+        if (em) em.textContent = '💀';
+        z.wrap.querySelectorAll('.zbub,.zhint').forEach(el => el.remove());
+        z.wrap.style.transition = 'transform 0.5s ease-out, opacity 0.5s ease-out';
+        z.wrap.style.transform = 'translateY(-30px) scale(1.2)';
+        z.wrap.style.opacity = '0';
+        setTimeout(() => { if (z.wrap.parentNode) z.wrap.parentNode.removeChild(z.wrap); }, 550);
+      }
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// ===== HIT HOUSE =====
+function hitHouse(z) {
+  if (!z.active) return;
+  z.active = false;
+  wrongWords.push({ word: z.word, thai: z.thai, em: z.em });
+  if (z.wrap.parentNode) z.wrap.parentNode.removeChild(z.wrap);
+  hearts--; combo = 0;
+  // Flash red border
+  const gw = document.getElementById('gw');
+  gw.style.boxShadow = '0 0 0 6px #ff3333';
+  setTimeout(() => gw.style.boxShadow = '0 8px 40px rgba(0,0,0,0.7)', 400);
+  updateHUD();
+  if (hearts <= 0) endGame(false);
+}
+
+// ===== HUD =====
+function updateHUD() {
+  document.getElementById('hsc').textContent = score;
+  document.getElementById('hwc').textContent = `${correct}/${wQueue.length}`;
+  document.getElementById('wpf').style.width = (correct/wQueue.length*100) + '%';
+  for (let i = 0; i < 3; i++)
+    document.getElementById('hh'+i).classList.toggle('lost', i >= hearts);
+}
+
+function updatePrompt() {
+  const active = curZombies.filter(z => z.active);
+  if (!active.length) { document.getElementById('ptext').textContent = '—'; return; }
+  const z = active[active.length-1];
+  if (z.zm === 'dictation') {
+    document.getElementById('plabel').textContent = 'กด 🔊 | ใบ้: ' + z.em + ' ' + z.thai;
+    document.getElementById('ptext').textContent = '_ '.repeat(z.word.replace(/ /g,'_').length).trim();
+  } else {
+    document.getElementById('plabel').textContent = 'แปลเป็นอังกฤษ:';
+    document.getElementById('ptext').textContent = z.em + '  ' + z.thai;
+  }
+}
+
+function speakCur() {
+  const a = curZombies.filter(z => z.active && z.zm === 'dictation');
+  if (a.length) speakW(a[a.length-1].word);
+}
+
+function speakW(w) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(w);
+  u.lang = 'en-US'; u.rate = 0.78;
+  window.speechSynthesis.speak(u);
+}
+
+// ===== EFFECTS =====
+function showPop(txt) {
+  const el = document.createElement('div');
+  el.className = 'spop'; el.textContent = txt;
+  el.style.left = (Math.random()*260+100) + 'px';
+  el.style.top = (Math.random()*80+50) + 'px';
+  document.getElementById('s-game').appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+}
+
+function showCombo(n) {
+  const el = document.getElementById('combo-el');
+  el.textContent = `🔥 COMBO x${n}!`;
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.opacity = '0', 1300);
+}
+
+// ===== END GAME =====
+function endGame(win) {
+  stopGame();
+  document.getElementById('gcanvas').innerHTML = '';
+  showScreen('s-end');
+  document.getElementById('etitle').textContent = win ? '🎉 You Win!' : '🧟 Zombies Got In!';
+  document.getElementById('etitle').className = 'etitle ' + (win ? 'win' : 'lose');
+  document.getElementById('eemoji').textContent = win ? '🏆🌟🎊' : '😭🧟💀';
+  document.getElementById('esc').textContent = score;
+  document.getElementById('ecc').textContent = `${correct} / ${wQueue.length}`;
+  const escaped = wrongWords.length;
+  document.getElementById('estat-next').textContent =
+    escaped > 0 ? `🧟 Zombies escaped: ${escaped}` : '✅ Perfect! No zombies got through!';
+
+  const rg = document.getElementById('revGrid');
+  rg.innerHTML = '';
+  if (wrongWords.length === 0) {
+    rg.innerHTML = '<div style="color:#7dff7d;font-size:13px;font-weight:800;text-align:center;grid-column:1/-1;">🎉 Perfect score!</div>';
+  } else {
+    wrongWords.forEach(w => {
+      const d = document.createElement('div');
+      d.className = 'rev-item wrong';
+      d.innerHTML = `<div class="rw">${w.em} ${w.word}</div><div class="rt">${w.thai}</div>`;
+      rg.appendChild(d);
+    });
+  }
+}
+
+function restartGame() { startGame(); }
+function goHome() { selSubj = [0]; showScreen('s-home'); buildHome(); }
+function goLand() { showScreen('s-land'); }
+
+// ===== INIT =====
+showScreen('s-land');
+// Bind input events directly
+const ainpEl = document.getElementById('ainp');
+if (ainpEl) {
+  ainpEl.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();submitAns();} });
+  ainpEl.addEventListener('input', function() {
+    const t = this.value.trim().toLowerCase();
+    this.className = curZombies.some(z => z.active && z.word.toLowerCase()===t) ? 'ok' : '';
+  });
+}
+</script>
+</body>
+</html>
