@@ -952,7 +952,7 @@ function scaleGame() {
   const gw = document.getElementById('gw');
   const scaleX = window.innerWidth / 720;
   const scaleY = window.innerHeight / 600;
-  const scale = Math.max(scaleX, scaleY);
+  const scale = Math.min(scaleX, scaleY);
   gw.style.width = '720px';
   gw.style.height = '600px';
   gw.style.transform = `scale(${scale})`;
