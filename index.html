@@ -950,15 +950,23 @@ showScreen('s-land');
 // Scale game to fill viewport
 function scaleGame() {
   const gw = document.getElementById('gw');
-  const scaleX = window.innerWidth / 720;
-  const scaleY = window.innerHeight / 600;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scaleX = vw / 720;
+  const scaleY = vh / 600;
   const scale = Math.min(scaleX, scaleY);
+  const scaledW = Math.round(720 * scale);
+  const scaledH = Math.round(600 * scale);
   gw.style.width = '720px';
   gw.style.height = '600px';
   gw.style.transform = `scale(${scale})`;
   gw.style.transformOrigin = 'top left';
-  document.body.style.width = (720 * scale) + 'px';
-  document.body.style.height = (600 * scale) + 'px';
+  gw.style.position = 'absolute';
+  gw.style.left = Math.round((vw - scaledW) / 2) + 'px';
+  gw.style.top = Math.round((vh - scaledH) / 2) + 'px';
+  document.body.style.width = vw + 'px';
+  document.body.style.height = vh + 'px';
+  document.body.style.overflow = 'hidden';
 }
 scaleGame();
 window.addEventListener('resize', scaleGame);
